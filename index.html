@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chrono Temps</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1f1f1d;--mut:#6b6a66;--bd:#e3e1da;--ac:#185FA5;--acl:#E6F1FB;--ok:#3B6D11;--bad:#A32D2D;--bar:#378ADD;--trk:#eceae3;--at:#EF9F27;--atl:#FAEEDA;--att:#854F0B}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1c1a;--card:#262624;--tx:#ececE8;--mut:#a3a29c;--bd:#3a3a37;--ac:#85B7EB;--acl:#0C447C;--ok:#97C459;--bad:#F09595;--bar:#5a9fe0;--trk:#33332f;--atl:#412402;--att:#FAC775}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+h1{font-size:21px;font-weight:500;margin:0}.sub{color:var(--mut);font-size:12px}
+.hs{font-size:12px;color:var(--mut);text-align:right}.hs b{font-weight:500}
+.nav{display:flex;gap:4px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.nav span{padding:7px 14px;border-radius:8px;font-size:14px;color:var(--mut);cursor:pointer;border:1px solid transparent}
+.nav span.on{background:var(--acl);color:var(--ac);font-weight:500}
+.nav .sp{flex:1;cursor:default;padding:0}
+.nav .mini,.mini{font-size:11px;padding:3px 9px;border:1px solid var(--bd);border-radius:6px;color:var(--mut);cursor:pointer;margin-left:4px}
+.nav .mini.on,.mini.on{background:var(--card);color:var(--tx);font-weight:500}
+.k3{display:flex;gap:28px;margin:4px 2px 18px;flex-wrap:wrap}.k3 .l{font-size:12px;color:var(--mut)}.k3 .v{font-size:30px;font-weight:500;line-height:1.1}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.gr,.wk b.gr{color:var(--mut)}.envoi{cursor:pointer;text-decoration:underline dotted}
+.nav span.btn{background:var(--ac);color:#fff;font-weight:500;margin-left:8px}
+body.copie .btn,body.copie .envoi,body.copie .mini.btnok{display:none}body.copie .inp,body.copie .hsc{pointer-events:none}body.copie .clk{pointer-events:none;text-decoration:none}
+.mini.btnok{background:var(--ac);color:#fff;border-color:var(--ac);padding:5px 14px;font-size:13px}
+.hsc{width:17px;height:17px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 16px;margin-bottom:12px}
+.card h2{font-size:14px;font-weight:500;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:400;color:var(--mut);font-size:12px;padding:3px 8px;border-bottom:1px solid var(--bd)}
+td{padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--acl);color:var(--ac)}
+.tag.at{background:var(--atl);color:var(--att)}
+.bw{background:var(--bd);border-radius:4px;height:8px;min-width:80px}.bw i{display:block;height:8px;border-radius:4px;background:var(--bar)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+svg text{fill:var(--mut);font-size:11px}
+.tl{position:relative;height:26px;background:var(--trk);border-radius:13px;margin:4px 0 2px}
+.tl i{position:absolute;top:0;height:26px;background:var(--bar);border-radius:13px}
+.tl i.at,.pl i.at{background:repeating-linear-gradient(45deg,var(--at),var(--at) 5px,#f5c273 5px,#f5c273 10px)}
+.lunch{position:absolute;top:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#5FA83A;border-radius:999px;border:2px solid var(--card);box-sizing:border-box;font-size:12px;line-height:1;color:#fff}.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin-top:8px}.lg i{display:inline-block;width:22px;height:11px;border-radius:3px;vertical-align:middle;margin-right:5px;background:var(--bar)}.lg i.at{background:repeating-linear-gradient(45deg,var(--at),var(--at) 5px,#f5c273 5px,#f5c273 10px)}.lg i.dj{background:#5FA83A}.lg .clk{cursor:pointer;text-decoration:underline dotted}.lunch{cursor:default}.lunch.off{background:#d9d9d9;color:#888;opacity:.85}.lunch.off:after{content:"";position:absolute;left:10%;right:10%;top:50%;border-top:2px solid #c0392b;transform:rotate(-20deg)}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;z-index:9;display:none}
+.tl b{position:absolute;top:-3px;height:32px;border-left:2px dashed var(--mut)}
+.ax{position:relative;height:16px;font-size:11px;color:var(--mut)}.ax span{position:absolute;transform:translateX(-50%)}
+.dr{display:grid;grid-template-columns:90px 1fr 190px 90px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.pl{position:relative;height:18px;background:var(--trk);border-radius:9px}.pl i{position:absolute;top:0;height:18px;background:var(--bar);border-radius:9px}.pl b{position:absolute;top:-2px;height:22px;border-left:2px solid var(--tx)}
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.wk div{background:var(--trk);border-radius:8px;padding:8px;text-align:center;font-size:12px;color:var(--mut)}.wk b{display:block;font-size:16px;color:var(--tx);font-weight:500}.wk b.ok{color:var(--ok)}.wk b.bad{color:var(--bad)}
+.sec{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.04em;margin:14px 0 6px}
+.line{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;margin-bottom:6px;flex-wrap:wrap}.line label{font-size:13px}
+.inp{font:inherit;height:36px;padding:0 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.tile{font:inherit;font-weight:600;text-align:left;padding:10px 12px;border:2px solid var(--ac);border-radius:10px;background:var(--card);color:var(--ac);cursor:pointer}.tile small{display:block;font-weight:400;font-size:12px;opacity:.85}.tile.on{background:var(--ac);color:#fff}
+.chip{padding:7px 14px;border:1px solid var(--ac);border-radius:18px;color:var(--ac);cursor:pointer;font-size:13px}.chip.on{background:var(--ac);color:#fff}
+.mini.big{font-size:13px;padding:8px 14px;margin-left:0}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.tt{border:1px solid var(--bd);border-radius:10px;padding:10px 14px}.tt.ok2{border:2px solid var(--ok)}.tt .l{font-size:12px;color:var(--mut)}.tt .v{font-size:24px;font-weight:500}
+.ov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.md{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px 20px;width:560px;max-width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+details.wkd{border:1px solid var(--bd);border-radius:10px;background:var(--card);margin-bottom:8px;padding:0 14px}
+details.wkd summary{cursor:pointer;padding:11px 0;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.wkd summary::-webkit-details-marker{display:none}
+details.wkd summary::before{content:"\25B8";color:var(--mut)}details.wkd[open] summary::before{content:"\25BE"}
+details.wkd .ws{margin-left:auto;font-size:13px;color:var(--mut)}details.wkd .ws b{color:var(--tx);font-weight:500}details.wkd .ws b.ok{color:var(--ok)}details.wkd .ws b.gr{color:var(--mut)}
+details.wkd table{margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hd"><div><h1>Chrono Temps</h1><div class="sub" id="gen"></div></div><div class="hs" id="hs"></div></div>
+<div class="nav" id="nav"></div>
+<div id="main"></div>
+<div id="modal"></div>
+</div>
+<script src="donnees.js"></script>
+<script>
+// ---- Tes horaires (heures decimales) : [debut, fin] ; pause de midi 12:00 - 12:45 ----
+var PLAN={1:[8.25,17],2:[8.25,17],3:[8.25,17],4:[8.25,17],5:[8.25,16]};
+var PAUSE=[12,12.75];   // ancien calcul (jours avant CUTOFF uniquement)
+var TARGET={1:8,2:8,3:8,4:8,5:7};   // heures a faire par jour (v1.6) : lundi-jeudi 8 h, vendredi 7 h
+var CUTOFF="2026-10-19";   // v1.6 : a partir de cette date, la pause repas retiree = celle reellement prise (bouton). Avant : ancien calcul 12:00-12:45.
+function pausesOf(date){
+  var o=[];(window.CHRONO.pauses||[]).forEach(function(p){if(p[0]==date){var a=toS(p[1]);o.push([a,a+(+p[2])])}});
+  return o}
+var BROWSERS={Chrome:1,Edge:1,Firefox:1};
+var JOURS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+var MOIS=["janvier","fevrier","mars","avril","mai","juin","juillet","aout","septembre","octobre","novembre","decembre"];
+var GROUPES=[["dossier","Dossier"],["client","Client"],["soft","Logiciel / site"]];
+var st={per:"today",grp:"dossier",wk:0};
+try{var sv=JSON.parse(localStorage.getItem("chronoSel")||"{}");if(sv.per)st.per=sv.per;if(sv.grp)st.grp=sv.grp;}catch(e){}
+if(["today","week","month","12m","all"].indexOf(st.per)<0)st.per="today";
+function save(){try{localStorage.setItem("chronoSel",JSON.stringify({per:st.per,grp:st.grp}));}catch(e){}}
+function setPer(p){st.per=p;save();render()}
+function setGrp(g){st.grp=g;save();render()}
+function setWk(w){st.wk=w;render()}
+var JR={};
+function jrOf(d){return JR[d]||[]}
+function jrHas(d,t){return jrOf(d).some(function(x){return x[0]==t})}
+var TJ={recup:"Récup",conge:"Congé / férié",tele:"Télétravail",hs:"Heures sup ajoutées",travail:"Travail (sans Chrono)",envoi:"Heures sup envoyées"};
+var SENTS={};   // v1.6 : jours dont les heures sup sont deja envoyees (coches) : grises, plus comptees dans le solde
+var HSOPEN=false,HSPEND={},ALL=[];
+function pad(n){return n<10?"0"+n:""+n}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function fmt(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.round((s%3600)/60);if(m==60){h++;m=0}
+  if(h>0)return h+" h "+pad(m);if(s<60)return s+" s";return m+" min"}
+function fmtHM(s){s=Math.round(Math.abs(s)/60);return Math.floor(s/60)+" h "+pad(s%60)}
+function fmtSigned(s){return (s<0?"- ":"+ ")+fmtHM(s)}
+function hhmm(s){s=Math.round(s/60);return Math.floor(s/60)+":"+pad(s%60)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toS(t){var p=t.split(":");return (+p[0])*3600+(+p[1])*60+(+(p[2]||0))}
+function sg(v){return '<b class="'+(v<0?"bad":"ok")+'">'+fmtSigned(v)+'</b>'}
+function k3(a){var h='<div class="k3">';a.forEach(function(x){h+='<div><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'});return h+'</div>'}
+function softLab(r){return r.site?r.soft+" - "+r.site:r.soft}
+function isAt(r){return r.soft=="Atelier"}
+function tagOf(r){return '<span class="tag'+(isAt(r)?' at':'')+'">'+esc(r.soft)+'</span> '+esc(r.site||"")}
+function grpSwitch(){var h='<span>';GROUPES.forEach(function(g){h+='<span class="mini'+(st.grp==g[0]?" on":"")+'" onclick="setGrp(\''+g[0]+'\')">'+g[1]+'</span>'});return h+'</span>'}
+
+function lunchBlock(s,lo,sp,h){
+  var o="";
+  function blk(a,b,off,tip){
+    a=Math.max(a,lo);b=Math.min(b,lo+sp);
+    if(b<=a)return"";
+    return '<span class="lunch'+(off?' off':'')+'" style="left:'+(100*(a-lo)/sp)+'%;width:'+(100*(b-a)/sp)+'%;height:'+h+'px" title="'+tip+'">\ud83e\udd6a</span>';
+  }
+  if(s.date<CUTOFF){
+    var a=Math.max(s.start,PAUSE[0]*3600),b=Math.min(s.end,PAUSE[1]*3600);
+    if(b<=a)return"";
+    var nop=(window.CHRONO.pasdepause||[]).indexOf(s.date)>=0;
+    return blk(a,b,nop,nop?'Pas de pause ce jour':'Pause repas (ancien calcul 12:00-12:45)');
+  }
+  (s.pauses||[]).forEach(function(p){o+=blk(p[0],p[1],false,'Pause repas '+hhmm(p[0])+' - '+hhmm(p[1]))});
+  return o;
+}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+// v1.6 : envoie une commande a Chrono (pause repas ou atelier : un clic lance, un clic arrete)
+function sendCmd(cmd,msg,date){
+  var t=document.getElementById("toast");
+  if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}
+  t.textContent=msg+" (si le navigateur le demande : Ouvrir ChronoTemps, case Toujours autoriser)";t.style.display="block";
+  try{sessionStorage.setItem("chronoRe",DAYOPEN?ED.date:"")}catch(e){}
+  location.href="chronotemps://"+cmd+"/"+(date||todayStr());
+  setTimeout(function(){location.reload()},4000);
+}
+function togglePause(){sendCmd("pause","Pause repas : demande envoyee a Chrono (lance ou arrete)")}
+function toggleAtelier(){sendCmd("atelier","Atelier : demande envoyee a Chrono (lance ou arrete)")}
+var LEGENDE='<div class="lg"><span><i></i>PC</span><span class="clk" onclick="toggleAtelier()" title="Clic : lancer l\'atelier (re-clic : l\'arreter)"><i class="at"></i>Atelier (clic = lancer / arreter)</span><span class="clk" onclick="togglePause()" title="Clic : lancer la pause repas maintenant (re-clic : l\'arreter)"><i class="dj"></i>Pause repas \ud83e\udd6a (clic = lancer / arreter)</span></div>';
+function dayStats(date,rows,nowSec,isToday){
+  var rs=rows.filter(function(r){return r.d==date});
+  if(!rs.length)return null;
+  var a=1e9,b=0;
+  rs.forEach(function(r){var s=toS(r.t);if(s<a)a=s;if(s+r.s>b)b=s+r.s});
+  var nop=(window.CHRONO.pasdepause||[]).indexOf(date)>=0,ov=0,pz=[];
+  if(date<CUTOFF){
+    if(!nop)ov=Math.max(0,Math.min(b,PAUSE[1]*3600)-Math.max(a,PAUSE[0]*3600));
+  }else{
+    pausesOf(date).forEach(function(p){var x=Math.max(a,p[0]),y=Math.min(b,p[1]);if(y>x){ov+=y-x;pz.push([x,y])}});
+  }
+  // v1.6 : la journee = un deficit a remplir (8 h, 7 h le vendredi), peu importe les horaires et la pause. Tout ce qui depasse = heures sup.
+  var dow=new Date(date+"T00:00:00").getDay(),planned=jrHas(date,'conge')?0:(TARGET[dow]||0)*3600;
+  return {date:date,start:a,end:b,pres:b-a-ov,planned:planned,dow:dow,rows:rs,pauses:pz}
+}
+function weekStart(now,off){var d=new Date(now);var k=(d.getDay()+6)%7;d.setDate(d.getDate()-k+7*off);d.setHours(0,0,0,0);return d}
+function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/86400000+1)/7)}
+// cumul presence / prevu / heures sup entre deux dates (incluses)
+function span(all,d1,d2,today,nowSec){
+  var o={pres:0,plan:0,days:0,sts:[],rec:0,hs:0,deltaU:0,cnt:0,sentCnt:0},d=new Date(d1);
+  while(iso(d)<=iso(d2)){var di=iso(d),s=dayStats(di,all,nowSec,di==today),dd=0,has=false;
+    if(s){o.pres+=s.pres;o.plan+=s.planned;o.days++;o.sts.push(s);dd+=s.pres-s.planned;has=true}
+    jrOf(di).forEach(function(x){if(x[0]=="recup"){o.rec+=x[1]*3600;dd-=x[1]*3600;has=true}else if(x[0]=="hs"){o.hs+=x[1]*3600;dd+=x[1]*3600;has=true}});
+    if(NOTES[di]!==undefined){dd=NOTES[di];has=true}
+    if(has){o.cnt++;if(SENTS[di])o.sentCnt++;else o.deltaU+=dd}   // deltaU = heures sup pas encore envoyees
+    d.setDate(d.getDate()+1)}
+  o.delta=o.pres-o.plan-o.rec+o.hs;o.allSent=(o.cnt>0&&o.cnt==o.sentCnt);return o}
+function dayDelta(date,all,nowSec,today){
+  var s=dayStats(date,all,nowSec,date==today),dd=0;
+  if(s)dd+=s.pres-s.planned;
+  jrOf(date).forEach(function(x){if(x[0]=="recup")dd-=x[1]*3600;else if(x[0]=="hs")dd+=x[1]*3600});
+  var pc=dd;if(NOTES[date]!==undefined)dd=NOTES[date];
+  return {s:s,dd:dd,pc:pc}}
+// vert/rouge = heures sup pas encore envoyees ; gris = periode deja envoyee
+function sgO(o){return o.allSent?'<b class="gr">'+fmtSigned(o.delta)+'</b>':sg(o.deltaU)}
+// ---- v1.8 : suivi des heures sup : colonnes PC / Noté / Envoyé (c'est la colonne Noté qui compte) ----
+var NOTES={},NPEND={},HSINIT=false,OPENW={},WKMO={},WPEND={};   // WKMO : semaine (lundi) -> mois "AAAA-MM" sur lequel elle est comptee
+function pcOf(d){return dayDelta(d,ALL,0,todayStr()).pc}
+function noteEff(d){if(NPEND[d]!==undefined)return NPEND[d];if(NOTES[d]!==undefined)return NOTES[d];return Math.max(0,pcOf(d))}
+function hmIn(s){s=Math.round(s/60);return Math.floor(s/60)+":"+pad(s%60)}
+function pDur(t){t=(t||"").trim().replace(",",".");var m=/^(\d+)[:h](\d{1,2})$/.exec(t);if(m)return (+m[1])*3600+(+m[2])*60;if(/^\d+(\.\d+)?$/.test(t))return Math.round(parseFloat(t)*3600);return null}
+function setNote(d,v){var n=pDur(v);if(n!==null){var saved=(NOTES[d]!==undefined)?NOTES[d]:Math.max(0,pcOf(d));if(n===saved)delete NPEND[d];else NPEND[d]=n}render()}
+function hsChanges(){var n=0;Object.keys(HSPEND).forEach(function(d){if(!SENTS[d])n++});Object.keys(SENTS).forEach(function(d){if(!HSPEND[d])n++});n+=Object.keys(NPEND).length+Object.keys(WPEND).length;return n}
+function annulerHS(){HSPEND={};Object.keys(SENTS).forEach(function(k){HSPEND[k]=1});NPEND={};WPEND={};render()}
+function ouvrirHS(){HSOPEN=true;DAYOPEN=false;render();window.scrollTo(0,0)}
+function fermerHS(){HSOPEN=false;render()}
+function hsTog(d,on){if(on)HSPEND[d]=1;else delete HSPEND[d];render()}
+function noteCell(d){var mod=NPEND[d]!==undefined;
+  return '<input class="inp" size="5" style="width:78px;'+(mod?'border:2px solid var(--ac)':'')+'" value="'+hmIn(noteEff(d))+'" onchange="setNote(\''+d+'\',this.value)" title="Heures sup notées (par défaut : la valeur du PC). Tape 0:35 ou 1,5">'}
+function envCell(d){var on=!!HSPEND[d];
+  return '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;min-height:34px"><input type="checkbox" class="hsc" '+(on?'checked ':'')+'onchange="hsTog(\''+d+'\',this.checked)"> <span class="'+(on?'gr':'')+'">'+(on?'Envoyé':'À envoyer')+'</span></label>'}
+function hsList(all,nowSec,today){
+  var set={};all.forEach(function(r){set[r.d]=1});[JR,SENTS,NOTES].forEach(function(o){Object.keys(o).forEach(function(d){set[d]=1})});
+  var out=[];Object.keys(set).sort().reverse().forEach(function(d){var x=dayDelta(d,all,nowSec,today);if(x.pc>0||SENTS[d]||HSPEND[d]||NOTES[d]!==undefined||NPEND[d]!==undefined)out.push({d:d,pc:Math.max(0,x.pc)})});
+  return out}
+function hsTout(on){hsList(ALL,0,todayStr()).forEach(function(x){if(on)HSPEND[x.d]=1;else delete HSPEND[x.d]});render()}
+function saveBar(){var n=hsChanges();if(!n)return"";
+  return '<div class="card" style="border-color:var(--ac);display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>'+n+' modification'+(n>1?'s':'')+' à enregistrer</b><span class="mini btnok big" onclick="enregistrerHS()">Enregistrer</span><span class="mini big" onclick="annulerHS()">Annuler</span></div>'}
+function wkKey(d){return iso(weekStart(new Date(d+"T00:00:00"),0))}
+function wkRaw(k){return (WPEND[k]!==undefined)?WPEND[k]:(WKMO[k]||"")}
+function effMonth(d){return wkRaw(wkKey(d))||d.slice(0,7)}
+function ymLab(ym){return MOIS[+ym.slice(5,7)-1]+" "+ym.slice(0,4)}
+function wkMoSel(k){
+  var d=new Date(k+"T00:00:00"),e=new Date(d);e.setDate(e.getDate()+6);
+  var base=[new Date(d.getFullYear(),d.getMonth()-1,1),new Date(d.getFullYear(),d.getMonth(),1),new Date(e.getFullYear(),e.getMonth(),1),new Date(e.getFullYear(),e.getMonth()+1,1)],seen={},opts=[],cur=wkRaw(k);
+  base.forEach(function(x){var v=iso(x).slice(0,7);if(!seen[v]){seen[v]=1;opts.push(v)}});
+  if(cur&&!seen[cur])opts.push(cur);
+  opts.sort();
+  var h='<select class="inp" onchange="setWkMo(\''+k+'\',this.value)"><option value=""'+(cur?'':' selected')+'>Mois du calendrier</option>';
+  opts.forEach(function(v){h+='<option value="'+v+'"'+(v==cur?' selected':'')+'>'+ymLab(v)+'</option>'});
+  return h+'</select>'}
+function setWkMo(k,v){var saved=WKMO[k]||"";if(v===saved)delete WPEND[k];else WPEND[k]=v;render()}
+function wkSent(days,on){days.forEach(function(d){if(!on)delete HSPEND[d];else if(noteEff(d)>0)HSPEND[d]=1});render()}
+function hsPanel(all,nowSec,today){
+  var L=hsList(all,nowSec,today),todo=0,sent=0,pc=0,W={},order=[];
+  L.forEach(function(x){var k=wkKey(x.d),on=!!HSPEND[x.d],v=noteEff(x.d);
+    if(!W[k]){W[k]={k:k,days:[],note:0,sent:0,pc:0};order.push(k)}
+    var w=W[k];w.days.push(x);w.note+=v;w.pc+=x.pc;pc+=x.pc;if(on){w.sent+=v;sent+=v}else todo+=v});
+  var h='<div class="card" style="border-color:var(--ac)"><h2>Suivi des heures sup<span><span class="mini" onclick="fermerHS()">Fermer</span></span></h2>';
+  h+='<div class="sub" style="margin-bottom:8px">Une ligne par semaine : ouvre-la pour voir les jours. La colonne <b>Noté</b> est celle qui compte (ex. 0:35 ou 1,5). Coche Envoyé, puis Enregistrer. « Compte pour le mois de » sert quand la semaine doit être comptée sur un autre mois.</div>';
+  h+='<div class="tot"><div class="tt ok2"><div class="l">Reste à envoyer</div><div class="v ok">'+fmtHM(todo)+'</div></div><div class="tt"><div class="l">Déjà envoyé</div><div class="v gr">'+fmtHM(sent)+'</div></div><div class="tt"><div class="l">Total noté</div><div class="v">'+fmtHM(todo+sent)+'</div><div class="sub">PC : '+fmtHM(pc)+'</div></div></div>';
+  if(!order.length)return h+'<div class="empty">Aucune heure sup pour l\'instant.</div></div>';
+  var wh="";
+  order.slice(0,30).forEach(function(k){var w=W[k],e=new Date(k+"T00:00:00"),d0=new Date(e),rest=w.note-w.sent,mo=wkRaw(k),dd=w.days.slice().reverse(),ds=dd.map(function(x){return "'"+x.d+"'"}).join(",");
+    e.setDate(e.getDate()+6);
+    var isOpen=(OPENW["h"+k]!==undefined)?OPENW["h"+k]:(rest>0);
+    wh+='<details class="wkd"'+(isOpen?' open':'')+' ontoggle="OPENW[\'h'+k+'\']=this.open"><summary><b>S'+isoWeek(d0)+'</b> <span class="sub">'+pad(d0.getDate())+'/'+pad(d0.getMonth()+1)+' - '+pad(e.getDate())+'/'+pad(e.getMonth()+1)+'</span>'+(mo?' <span class="tag">compte en '+ymLab(mo)+'</span>':'')+'<span class="ws">Heures sup notées <b>'+fmtHM(w.note)+'</b> &nbsp;·&nbsp; Reste <b class="'+(rest>0?'ok':'gr')+'">'+fmtHM(rest)+'</b></span></summary>';
+    wh+='<div class="line" style="border:0;padding-left:0"><label>Compte pour le mois de '+wkMoSel(k)+'</label><span class="mini" onclick="wkSent(['+ds+'],true)">Tout marquer envoyé</span><span class="mini" onclick="wkSent(['+ds+'],false)">Tout décocher</span></div>';
+    wh+='<table><tr><th>Jour</th><th class="r">Heures sup PC</th><th>Noté</th><th>Envoyé</th></tr>';
+    dd.forEach(function(x){var dt=new Date(x.d+"T00:00:00"),on=!!HSPEND[x.d];
+      wh+='<tr><td'+(on?' class="gr"':'')+'>'+JOURS[dt.getDay()].slice(0,3)+' '+pad(dt.getDate())+'/'+pad(dt.getMonth()+1)+' <span class="envoi" onclick="ouvrirJour(\''+x.d+'\')">modifier</span></td><td class="r gr">'+fmtHM(x.pc)+'</td><td>'+noteCell(x.d)+'</td><td>'+envCell(x.d)+'</td></tr>'});
+    wh+='</table></details>'});
+  h+='<div style="margin-top:10px">'+wh+'</div>';
+  var n=hsChanges();
+  return h+'<div style="margin-top:8px"><span class="mini btnok big" onclick="enregistrerHS()">Enregistrer'+(n?' ('+n+' modification'+(n>1?'s':'')+')':'')+'</span><span class="mini big" onclick="annulerHS()">Annuler</span></div></div>';
+}
+function enregistrerHS(){
+  var l=[];
+  Object.keys(HSPEND).forEach(function(d){if(!SENTS[d])l.push(d)});
+  Object.keys(SENTS).forEach(function(d){if(!HSPEND[d])l.push("-"+d)});
+  Object.keys(NPEND).forEach(function(d){var v=NPEND[d];l.push(d+"n"+(v===Math.max(0,pcOf(d))?"x":Math.round(v/60)))});
+  Object.keys(WPEND).forEach(function(k){l.push(k+"m"+(WPEND[k]||"x"))});
+  if(!l.length){fermerHS();return}
+  sendCmd("hsave","Enregistrement ("+l.length+" modification(s))",l.join(","));
+}
+
+function mergeRows(rs,gap){
+  var out=[];
+  rs.slice().sort(function(x,y){return toS(x.t)-toS(y.t)}).forEach(function(r){
+    var lab=(r.dos?r.dos+(r.cli?" - "+r.cli:""):"")+"|"+softLab(r),a=toS(r.t),b=a+r.s,l=out[out.length-1];
+    if(l&&l.lab==lab&&a-l.b<=gap){l.b=Math.max(l.b,b);l.s+=r.s}
+    else out.push({lab:lab,r:r,a:a,b:b,s:r.s});
+  });
+  return out;
+}
+
+function render(){
+  var D=window.CHRONO,main=document.getElementById("main");
+  if(!D){main.innerHTML='<div class="card empty">Données introuvables. Ouvre le tableau de bord depuis l\'icône de Chrono Temps (près de l\'horloge).</div>';return}
+  document.body.className=D.copie?"copie":"";   // copie deposee pour la maison : lecture seule (boutons masques)
+  JR={};SENTS={};NOTES={};WKMO={};(D.jours||[]).forEach(function(x){if(x[1]=="semmois"){WKMO[x[0]]=x[5]||"";return}if(x[1]=="envoi"){SENTS[x[0]]=1;return}if(x[1]=="note"){NOTES[x[0]]=Math.round((+x[2]||0)*3600);return}(JR[x[0]]=JR[x[0]]||[]).push([x[1],+x[2]||0,x[3],x[4],x[5]||""])});
+  var now=new Date(),today=iso(now),nowSec=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+  var all=D.detail.map(function(r){return{d:r[0],t:r[1],s:r[2],soft:r[3],dos:r[4],cli:r[5],site:(BROWSERS[r[3]]&&r[6])?r[6]:""}});
+  var w=span(all,weekStart(now,0),now,today,nowSec),m=span(all,new Date(now.getFullYear(),now.getMonth(),1),now,today,nowSec);
+  ALL=all;
+  if(!HSINIT){HSPEND={};Object.keys(SENTS).forEach(function(k){HSPEND[k]=1});HSINIT=true}
+  document.getElementById("gen").textContent=JOURS[now.getDay()]+" "+now.getDate()+" "+MOIS[now.getMonth()]+" - données du "+D.generated+(D.recap?" (récap en ligne, lecture seule)":D.copie?" (copie en lecture seule)":"");
+  var fd="9999",solde=null;all.forEach(function(r){if(r.d<fd)fd=r.d});
+  if(fd!="9999"){var so=span(all,new Date(fd+"T00:00:00"),now,today,nowSec);solde=so.deltaU+(Object.keys(SENTS).length?0:(+D.soldeinit||0)*3600)}
+  document.getElementById("hs").innerHTML='Semaine '+sgO(w)+' &nbsp;·&nbsp; Mois '+sgO(m)+(solde!==null?' &nbsp;·&nbsp; Solde à envoyer '+sg(solde):'')+''+(D.recap?'':'<br><span style="font-size:11px">Atelier : Ctrl+Alt+A &nbsp;·&nbsp; Pause repas : Ctrl+Alt+R</span>');
+  var tabs=[["today","Aujourd'hui"],["week","Semaine"],["month","Mois"]],nv="";
+  tabs.forEach(function(t){nv+='<span class="'+(st.per==t[0]?"on":"")+'" onclick="setPer(\''+t[0]+'\')">'+t[1]+'</span>'});
+  nv+='<span class="sp"></span><span class="mini'+(st.per=="12m"?" on":"")+'" onclick="setPer(\'12m\')">12 mois</span><span class="mini'+(st.per=="all"?" on":"")+'" onclick="setPer(\'all\')">Tout</span><span class="btn" onclick="ouvrirHS()" title="Heures sup : colonne Noté, cases Envoyé, récap par mois">Suivi des heures sup</span><span class="btn" onclick="ouvrirJour()" title="Modifier les heures d\'un jour, ajouter des heures, un télétravail, un congé, une pause">Modifier un jour</span>';
+  document.getElementById("nav").innerHTML=nv;
+  if(st.per=="today")main.innerHTML=vueJour(all,today,nowSec);
+  else if(st.per=="week")main.innerHTML=vueSemaine(all,now,nowSec,today);
+  else if(st.per=="month")main.innerHTML=vueMois(all,now,nowSec,today);
+  else main.innerHTML=vueAutres(all,D,now,today);
+  if(HSOPEN)main.innerHTML=hsPanel(all,nowSec,today)+main.innerHTML;
+  else if(DAYOPEN)main.innerHTML=dayPanel(all,nowSec,today)+main.innerHTML;
+  document.getElementById("modal").innerHTML=modalHtml();
+}
+
+// v1.6 : pause repas en cours (debut ecrit par Chrono dans donnees.js)
+function pauseEnCours(today,nowSec){
+  var pe=(window.CHRONO||{}).pauseencours||"";
+  if(pe.length<19||pe.slice(0,10)!=today)return null;
+  var a=toS(pe.slice(11));return {start:a,secs:Math.max(0,nowSec-a)}}
+function pauseBanner(today,nowSec){
+  var p=pauseEnCours(today,nowSec);if(!p)return"";
+  return '<div class="card" style="border-color:#5FA83A"><b>🥪 Pause repas en cours</b> depuis '+hhmm(p.start)+' : <b id="peTxt" data-start="'+p.start+'">'+fmt(p.secs)+'</b> <span class="sub">(rien n\'est lu pendant la pause ; clique sur le sandwich ci-dessous ou Ctrl+Alt+R pour la finir)</span></div>'}
+setInterval(function(){var e=document.getElementById("peTxt");if(e){var n=new Date(),s=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();e.textContent=fmt(Math.max(0,s-(+e.getAttribute("data-start"))))}},15000);
+function vueJour(all,today,nowSec){
+  var ds=dayStats(today,all,nowSec,true),ban=pauseBanner(today,nowSec),pe=pauseEnCours(today,nowSec);
+  if(!ds)return ban+'<div class="card empty">Rien d\'enregistré aujourd\'hui pour l\'instant. <span class="envoi" onclick="ouvrirJour(\''+today+'\')">Ajouter des heures</span></div>';
+  var ptot=0;(ds.pauses||[]).forEach(function(p){ptot+=p[1]-p[0]});
+  var tp=ptot;if(pe)tp+=pe.secs;
+  var h=ban+k3([["Début",hhmm(ds.start)],["Fin",hhmm(ds.end)],["Présence",fmtHM(ds.pres)],["Pause repas",(tp>0?fmt(tp)+(pe?" (en cours)":""):"aucune")]]);
+  h+=pauseLines(today);
+  h+='<div class="sub" style="margin:2px 2px 8px"><span class="envoi" onclick="ouvrirJour(\''+today+'\')">Modifier cette journée (arrivée, départ, créneaux, ajouts)</span></div>';
+  var m=mergeRows(ds.rows,300),pl=PLAN[ds.dow]||[8.25,17];
+  var lo=Math.floor(Math.min(ds.start,8*3600)/3600)*3600,hi=Math.ceil(Math.max(ds.end,pl[1]*3600)/3600)*3600,sp=hi-lo;
+  var t='<div class="tl">';
+  m.forEach(function(x){t+='<i class="'+(isAt(x.r)?"at":"")+'" style="left:'+(100*(x.a-lo)/sp)+'%;width:'+Math.max(0.3,100*(x.b-x.a)/sp)+'%" title="'+hhmm(x.a)+' - '+hhmm(x.b)+'"></i>'});
+  t+=lunchBlock(ds,lo,sp,26);
+  t+='<b style="left:'+(100*(pl[0]*3600-lo)/sp)+'%"></b><b style="left:'+(100*(pl[1]*3600-lo)/sp)+'%"></b></div><div class="ax">';
+  for(var x=lo;x<=hi;x+=10800)t+='<span style="left:'+(100*(x-lo)/sp)+'%">'+(x/3600)+':00</span>';
+  h+='<div class="card">'+t+'</div>'+LEGENDE+'</div>';
+  var acts=mergeRows(ds.rows,120).slice(-4).reverse();
+  if(!(window.CHRONO&&window.CHRONO.recap)){
+  h+='<div class="card"><h2>Dernières actions</h2><table>';
+  acts.forEach(function(x){var r=x.r;
+    h+='<tr><td style="width:120px">'+hhmm(x.a)+' - '+hhmm(x.b)+'</td><td>'+tagOf(r)+'</td><td>'+(r.dos?esc(r.dos+(r.cli?" - "+r.cli:"")):"")+'</td><td class="r">'+fmt(x.s)+'</td></tr>'});
+  h+='</table></div>';}
+  h+=repartition(ds.rows,[],"Répartition du jour");
+  return h;
+}
+
+function repartition(rows,res,titre){
+  if(window.CHRONO&&window.CHRONO.recap)return"";   // v1.9 : version en ligne = recap des heures seulement
+  var g=groups(rows,res),gt=0;g.forEach(function(x){gt+=x.s});
+  if(!g.length)return"";
+  var h='<div class="card"><h2>'+titre+grpSwitch()+'</h2><table>';
+  g.slice(0,25).forEach(function(x){
+    h+='<tr><td>'+esc(x.label)+'</td><td class="r">'+fmt(x.s)+'</td><td class="r" style="width:50px">'+Math.round(100*x.s/gt)+' %</td><td style="width:28%"><div class="bw"><i style="width:'+Math.max(2,Math.round(100*x.s/g[0].s))+'%"></i></div></td></tr>'});
+  return h+'</table></div>';
+}
+
+// v1.6 : heures / jours ajoutes a la main sur un jour (heures sup, recup, teletravail, travail sans Chrono, conge), avec un nom libre facultatif
+function jrTxt(d){var t="";jrOf(d).forEach(function(x){var n=x[4]||TJ[x[0]]||x[0];
+  if(x[0]=="hs")t+=' <span class="tag">+'+fmtHM(x[1]*3600)+' '+esc(x[4]||"ajoutées")+'</span>';
+  else if(x[0]=="recup")t+=' <span class="tag at">'+esc(x[4]||"récup")+' '+fmtHM(x[1]*3600)+'</span>';
+  else if(x[0]=="conge")t+=' <span class="tag at">'+esc(n)+'</span>';
+  else if(x[0]=="tele"||x[0]=="travail")t+=' <span class="tag">'+esc(n)+'</span>'});return t}
+// ---- Ajouter des heures / jours depuis le tableau de bord ----
+// ---- v1.7 : editeur de jour (arrivee / depart, creneaux, pause repas, heures et jours ajoutes) ----
+var DAYOPEN=false,ED={date:"",tile:"hs",hours:"4",de:"8:15",fi:"17:00",pm:"45",nom:"",slot:null,pauseOld:"0",arr:"",dep:"",msg:"",modal:false,micro:false,note:""};
+var TILES=[["hs","Heures sup","Ex. soirée à la maison"],["recup","Récupération","Heures prises en repos"],["tele","Télétravail","Journée à la maison"],["travail","Travail hors Chrono","Chantier, déplacement"],["conge","Congé / férié","Aucune heure due ce jour"],["pauserepas","Pause repas","Début et fin réels"]];
+var FORMS={hs:["Ajouter des heures sup","Elles s'ajoutent au solde de ce jour.","Ajouter les heures"],recup:["Retirer des heures récupérées","Elles sont déduites du solde de ce jour.","Enregistrer la récup"],tele:["Journée de télétravail","Indique l'heure de début et de fin (sans Chrono).","Enregistrer le télétravail"],travail:["Travail hors Chrono","Heures travaillées sans le PC.","Enregistrer ces heures"],conge:["Congé ou jour férié","Plus aucune heure due ce jour-là.","Marquer ce jour en congé"],pauserepas:["Pause repas","Tape l'heure de début et de fin réelles.","Enregistrer la pause"]};
+function initTile(t){ED.tile=t;ED.msg="";ED.pauseOld="0";ED.hours=(t=="recup"?"1":"4");ED.de=(t=="pauserepas"?"12:00":"8:15");ED.fi=(t=="pauserepas"?"12:45":"17:00");ED.pm="45";ED.nom=""}
+function ouvrirJour(d){ED.date=d||todayStr();ED.slot=null;ED.modal=false;ED.micro=false;ED.note="";ED.arr="";ED.dep="";initTile("hs");DAYOPEN=true;HSOPEN=false;render();window.scrollTo(0,0)}
+function fermerJour(){DAYOPEN=false;render()}
+function jourPlus(n){var d=new Date(ED.date+"T00:00:00");d.setDate(d.getDate()+n);ED.date=iso(d);ED.slot=null;ED.modal=false;ED.note="";ED.arr="";ED.dep="";initTile("hs");render()}
+function pickTile(t){initTile(t);ED.slot=null;ED.modal=true;render()}
+function setH(v){ED.hours=v;render()}
+function eMsg(t){ED.msg=t;render()}
+function pHM(t){t=(t||"").trim();var m=/^(\d{1,2})[:h](\d{2})$/.exec(t)||/^(\d{1,2})(\d{2})$/.exec(t);if(!m)return null;var h=+m[1],mi=+m[2];if(h>24||mi>59||(h==24&&mi>0))return null;return h*60+mi}
+function c4(min){return pad(Math.floor(min/60))+pad(min%60)}
+function c6(s){s=Math.round(s);return pad(Math.floor(s/3600))+pad(Math.floor(s/60)%60)+pad(s%60)}
+function hexOf(s){return Array.from(new TextEncoder().encode(s)).map(function(b){return ("0"+b.toString(16)).slice(-2)}).join("")}
+function curBlocks(){var ds=dayStats(ED.date,ALL,0,false);return ds?mergeRows(ds.rows,300):[]}
+function slotLabel(x){var r=x.r;return isAt(r)?"Atelier":(r.dos?r.dos:"Hors dossier")}
+function slotEdit(i){var b=curBlocks()[i];if(!b)return;var c=slotLabel(b);ED.slot={i:i,a:b.a,b:b.b,de:hhmm(b.a),fi:hhmm(b.b),c:c,c0:c};ED.msg="";render()}
+function slotNew(){ED.slot={i:-1,a:0,b:0,de:"",fi:"",c:"Atelier",c0:""};ED.msg="";render()}
+function slotCancel(){closeModal()}
+function slotDel(i){var b=curBlocks()[i];if(!b)return;if(!confirm("Supprimer le créneau "+hhmm(b.a)+" - "+hhmm(b.b)+" ?"))return;
+  sendCmd("crdel","Créneau supprimé le "+ED.date,ED.date+","+c6(b.a)+","+c6(b.b))}
+function slotSave(){
+  var s=ED.slot,d=ED.date,a=pHM(s.de),b=pHM(s.fi);
+  if(a==null||b==null)return eMsg("Tape une heure de début et de fin (ex. 8:15 et 9:30).");
+  if(b==0&&a>0)b=1440;
+  if(b<=a)return eMsg("La fin doit être après le début (minuit = 00:00).");
+  if(s.i<0){sendCmd("cradd","Créneau ajouté le "+d,d+","+c4(a)+","+c4(b)+",L"+hexOf(s.c||"Hors dossier"));return}
+  var na=(a==Math.round(s.a/60))?c6(s.a):c4(a),nb=(b==Math.round(s.b/60))?c6(s.b):c4(b),same=(s.c==s.c0);
+  if(na==c6(s.a)&&nb==c6(s.b)&&same)return eMsg("Rien à changer.");
+  sendCmd("crmod","Créneau modifié le "+d,d+","+c6(s.a)+","+c6(s.b)+","+na+","+nb+",L"+(same?"":hexOf(s.c)))}
+function applyArrDep(){
+  var bl=curBlocks();if(!bl.length)return eMsg("Aucun créneau ce jour : utilise « Ajouter un créneau ».");
+  var f=bl[0],l=bl[bl.length-1],ac="0",dc="0";
+  if(ED.arr!==""){var a=pHM(ED.arr);if(a==null)return eMsg("Heure d'arrivée invalide (ex. 8:15).");
+    if(a!=Math.round(f.a/60)){if(a*60>=f.b)return eMsg("L'arrivée doit être avant la fin du premier créneau.");ac=c4(a)}}
+  if(ED.dep!==""){var b=pHM(ED.dep);if(b==null)return eMsg("Heure de départ invalide (ex. 17:00).");if(b==0&&l.a>0)b=1440;
+    if(b!=Math.round(l.b/60)){if(b*60<=l.a)return eMsg("Le départ doit être après le début du dernier créneau.");dc=c4(b)}}
+  if(ac=="0"&&dc=="0")return eMsg("Rien à changer.");
+  sendCmd("arrdep","Arrivée / départ : demande envoyée",[ED.date,ac,dc,c6(f.a),c6(f.b),c6(l.a),c6(l.b)].join(","))}
+function modifPause(d,k){
+  ouvrirJour(d);ED.tile="pauserepas";ED.pauseOld="0";ED.de="12:00";ED.fi="12:45";
+  if(k){var p=(window.CHRONO.pauses||[]).filter(function(x){return x[0]==d&&x[1].replace(/:/g,"").slice(0,6)==k})[0];
+    if(p){var a=toS(p[1]);ED.pauseOld=k;ED.de=hhmm(a);ED.fi=hhmm(a+(+p[2]))}}
+  ED.modal=true;render()}
+function supprPause(d,k){sendCmd("pausemod","Pause repas supprimée le "+d,d+","+k+",,")}
+function addSave(){
+  var d=ED.date,t=ED.tile,lab=(ED.nom||"").replace(/[;\r\n]/g," ").trim().slice(0,40);
+  if(t=="pauserepas"){var pa=pHM(ED.de),pb=pHM(ED.fi);
+    if(pa==null||pb==null)return eMsg("Tape le début et la fin de la pause (ex. 12:05 et 12:40).");
+    if(pb<=pa)return eMsg("La fin doit être après le début.");
+    sendCmd("pausemod","Pause repas enregistrée le "+d,d+","+ED.pauseOld+","+c4(pa)+","+c4(pb));return}
+  if(t=="conge"){sendCmd("jour","Congé enregistré le "+d,d+",conge,0,,,L"+hexOf(lab));return}
+  if(t=="hs"||t=="recup"){var n=parseFloat((ED.hours||"").replace(",","."));
+    if(!(n>0)||n>24)return eMsg("Tape un nombre d'heures (ex. 4 ou 1,5).");
+    sendCmd("jour","Ajout : "+(lab||TJ[t])+" le "+d,d+","+t+","+n+",,,L"+hexOf(lab));return}
+  var a=pHM(ED.de),b=pHM(ED.fi);
+  if(a==null||b==null)return eMsg("Tape un début et une fin (ex. 8:15 et 17:00).");
+  if(b==0&&a>0)b=1440;
+  if(b<=a)return eMsg("La fin doit être après le début (minuit = 00:00).");
+  var p=parseFloat((ED.pm||"0").replace(",","."))||0;
+  if(p<0||p>=b-a)return eMsg("Pause déjeuner trop longue.");
+  sendCmd("jour","Ajout : "+(lab||TJ[t])+" le "+d,d+","+t+","+(Math.round(p/60*10000)/10000)+","+c4(a)+","+c4(b)+",L"+hexOf(lab))}
+function goDate(v){if(/^\d{4}-\d{2}-\d{2}$/.test(v||"")){ED.date=v;ED.slot=null;ED.modal=false;ED.arr="";ED.dep="";ED.note="";initTile("hs");render()}}
+function closeModal(){ED.slot=null;ED.modal=false;ED.msg="";ED.pauseOld="0";render()}
+function toggleMicro(){ED.micro=!ED.micro;render()}
+function noteSaveDay(){
+  var d=ED.date,v=(ED.note!=="")?pDur(ED.note):noteEff(d);
+  if(v===null)return eMsg("Tape les heures sup notées (ex. 0:35 ou 1,5).");
+  var def=Math.max(0,pcOf(d));
+  if(v===noteEff(d))return eMsg("Rien à changer.");
+  sendCmd("hsave","Heures sup notées le "+d,d+"n"+(v===def?"x":Math.round(v/60)))}
+function slotForm(){
+  var s=ED.slot;
+  return '<h3 style="margin:0 0 10px;font-size:17px;font-weight:500">'+(s.i<0?'Nouveau créneau':'Modifier le créneau')+'</h3>'
+   +'<div class="line" style="border:0;padding-left:0"><label>Début <input class="inp" size="5" value="'+esc(s.de)+'" oninput="ED.slot.de=this.value"></label><label>Fin <input class="inp" size="5" value="'+esc(s.fi)+'" oninput="ED.slot.fi=this.value"></label><label>Contenu <input class="inp" size="22" value="'+esc(s.c)+'" oninput="ED.slot.c=this.value"></label></div>'
+   +'<div class="sub">Contenu : « Atelier », un numéro de dossier (6 chiffres) ou « Hors dossier ». Minuit = 00:00.</div>'
+   +'<div style="margin-top:12px"><span class="mini btnok big" onclick="slotSave()">Enregistrer le créneau</span><span class="mini big" onclick="closeModal()">Annuler</span> <span class="bad" style="font-size:13px;margin-left:8px">'+esc(ED.msg)+'</span></div>'}
+function addForm(){
+  var T=ED.tile,F=FORMS[T],dt=new Date(ED.date+"T00:00:00");
+  var h='<div class="sub">'+JOURS[dt.getDay()]+' '+dt.getDate()+' '+MOIS[dt.getMonth()]+'</div><h3 style="margin:0 0 4px;font-size:17px;font-weight:500">'+F[0]+'</h3><div class="sub" style="margin-bottom:10px">'+F[1]+'</div>';
+  if(T=="hs"||T=="recup"){
+    h+='<div class="line" style="border:0;padding-left:0"><span>Combien d\'heures ?</span>';
+    [["30 min","0.5"],["1 h","1"],["2 h","2"],["4 h","4"],["8 h","8"]].forEach(function(c){h+='<span class="chip'+(ED.hours==c[1]?' on':'')+'" onclick="setH(\''+c[1]+'\')">'+c[0]+'</span>'});
+    h+='<span class="sub">ou</span><input class="inp" size="4" value="'+esc(ED.hours)+'" oninput="ED.hours=this.value"><span class="sub">heures (1,5 = 1 h 30)</span></div>';
+  }else if(T!="conge"){
+    h+='<div class="line" style="border:0;padding-left:0"><label>'+(T=="pauserepas"?'Début':'De')+' <input class="inp" size="5" value="'+esc(ED.de)+'" oninput="ED.de=this.value"></label><label>'+(T=="pauserepas"?'Fin':'à')+' <input class="inp" size="5" value="'+esc(ED.fi)+'" oninput="ED.fi=this.value"></label>';
+    if(T=="tele"||T=="travail")h+='<label>Pause déjeuner (min) <input class="inp" size="3" value="'+esc(ED.pm)+'" oninput="ED.pm=this.value"></label>';
+    h+='</div>';
+  }
+  if(T!="pauserepas")h+='<div class="line" style="border:0;padding-left:0"><label>Nom (facultatif) <input class="inp" size="26" maxlength="40" placeholder="Formation, Salon, Chantier..." value="'+esc(ED.nom)+'" oninput="ED.nom=this.value"></label></div>';
+  return h+'<div style="margin-top:12px"><span class="mini btnok big" onclick="addSave()">'+(T=="pauserepas"&&ED.pauseOld!="0"?'Enregistrer la modification':F[2])+'</span><span class="mini big" onclick="closeModal()">Annuler</span> <span class="bad" style="font-size:13px;margin-left:8px">'+esc(ED.msg)+'</span></div>'}
+function modalHtml(){
+  if(!DAYOPEN||(!ED.slot&&!ED.modal))return"";
+  return '<div class="ov" onclick="if(event.target==this)closeModal()"><div class="md">'+(ED.slot?slotForm():addForm())+'</div></div>'}
+function dayPanel(all,nowSec,today){
+  var d=ED.date,dt=new Date(d+"T00:00:00"),ds=dayStats(d,all,nowSec,d==today),x=dayDelta(d,all,nowSec,today),bl=ds?mergeRows(ds.rows,300):[];
+  var h='<div class="card" style="border-color:var(--ac)"><h2><span style="display:flex;align-items:center;flex-wrap:wrap;gap:6px"><span class="mini big" onclick="jourPlus(-1)" title="Jour précédent">&#9664;</span><b style="font-size:17px;font-weight:500;margin:0 6px">'+JOURS[dt.getDay()]+' '+dt.getDate()+' '+MOIS[dt.getMonth()]+' '+dt.getFullYear()+(d==today?" (aujourd'hui)":"")+'</b><span class="mini big" onclick="jourPlus(1)" title="Jour suivant">&#9654;</span></span><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><input type="date" class="inp" value="'+d+'" onchange="goDate(this.value)" title="Choisir un jour dans le calendrier"><span class="mini big" onclick="goDate(todayStr())">Aujourd\'hui</span><span class="mini big" onclick="fermerJour()">Fermer</span></span></h2>';
+  var k=[["Présence",ds?fmtHM(ds.pres):"-"],["Arrivée - départ",ds?hhmm(ds.start)+" - "+hhmm(ds.end):"-"],["Écart PC",(ds||x.pc)?sg(x.pc):"-"]];
+  h+=k3(k);
+  var nv=(ED.note!=="")?ED.note:hmIn(noteEff(d));
+  h+='<div class="line"><label><b>Heures sup notées</b> <input class="inp" size="5" value="'+esc(nv)+'" oninput="ED.note=this.value"></label><span class="sub">PC : '+fmtHM(Math.max(0,x.pc))+'</span><span class="mini btnok big" onclick="noteSaveDay()">Enregistrer</span><span class="sub">c\'est ce chiffre qui est compté</span></div>';
+  h+='<div class="sec">TEMPS SUR LE PC</div>';
+  if(bl.length){
+    var av=ED.arr!==""?ED.arr:hhmm(bl[0].a),dv=ED.dep!==""?ED.dep:hhmm(bl[bl.length-1].b);
+    h+='<div class="line"><label>Heure d\'arrivée <input class="inp" size="5" value="'+esc(av)+'" oninput="ED.arr=this.value"></label><label>Heure de départ <input class="inp" size="5" value="'+esc(dv)+'" oninput="ED.dep=this.value"></label><span class="mini btnok big" onclick="applyArrDep()">Appliquer</span><span class="sub">ajuste le premier et le dernier créneau</span></div>';
+    var hid=0;
+    bl.forEach(function(b,i){var r=b.r;
+      if(!ED.micro&&(b.b-b.a)<120){hid++;return}
+      h+='<div class="line"><b style="width:110px">'+hhmm(b.a)+' - '+hhmm(b.b)+'</b><span style="flex:1 1 180px">'+tagOf(r)+' '+esc(r.dos?r.dos+(r.cli?" - "+r.cli:""):"")+'</span><span class="mini" onclick="slotEdit('+i+')">Modifier</span><span class="mini" onclick="slotDel('+i+')" style="color:var(--bad)">Supprimer</span></div>'});
+    if(hid||ED.micro)h+='<div class="sub" style="margin:2px 2px 8px">'+(ED.micro?'Les créneaux de moins de 2 min sont affichés. ':hid+' créneau'+(hid>1?'x':'')+' de moins de 2 min masqué'+(hid>1?'s':'')+'. ')+'<span class="envoi" onclick="toggleMicro()">'+(ED.micro?'masquer':'afficher')+'</span></div>';
+  }else h+='<div class="sub" style="margin:2px 2px 8px">Aucun créneau enregistré ce jour-là.</div>';
+  h+='<div style="margin:4px 0 6px"><span class="mini big" onclick="slotNew()" style="border-style:dashed;color:var(--ac)">+ Ajouter un créneau</span></div>';
+  h+='<div class="sec">PAUSE REPAS</div>';
+  h+=(d<CUTOFF)?'<div class="sub" style="margin:2px 2px 8px">Avant le 19/10/2026, la pause 12:00 - 12:45 est comptée automatiquement.</div>':pauseLines(d);
+  var jr=jrOf(d);
+  if(jr.length){h+='<div class="sec">AJOUTÉ À LA MAIN</div>';
+    jr.forEach(function(y){var det=(y[0]=="hs"||y[0]=="recup")?fmtHM(y[1]*3600):((y[0]=="tele"||y[0]=="travail")?(y[2]||"")+" - "+(y[3]||""):"");
+      h+='<div class="line"><b style="min-width:150px">'+esc(TJ[y[0]]||y[0])+'</b><span style="flex:1 1 160px">'+esc(det)+(y[4]?' · '+esc(y[4]):'')+'</span><span class="mini" onclick="supprAdd(\''+d+'\',\''+y[0]+'\')" style="color:var(--bad)">Supprimer</span></div>'})}
+  h+='<div class="sec">AJOUTER À CE JOUR</div><div class="tiles">';
+  TILES.forEach(function(t){h+='<button class="tile" onclick="pickTile(\''+t[0]+'\')">+ '+t[1]+'<small>'+t[2]+'</small></button>'});
+  h+='</div>';
+  return h+'</div>';
+}
+function pauseLines(date){
+  var o="",n=0;(window.CHRONO.pauses||[]).forEach(function(p){if(p[0]!=date)return;n++;var a=toS(p[1]),k=p[1].replace(/:/g,"").slice(0,6);
+    o+='<div class="sub" style="margin:2px 2px 8px">\ud83e\udd6a Pause repas '+hhmm(a)+' - '+hhmm(a+(+p[2]))+' ('+fmt(+p[2])+') &nbsp;<span class="envoi" onclick="modifPause(\''+date+'\',\''+k+'\')">modifier</span> · <span class="envoi" onclick="supprPause(\''+date+'\',\''+k+'\')">supprimer</span></div>'});
+  if(!n)o='<div class="sub" style="margin:2px 2px 8px">Pas de pause repas enregistrée · <span class="envoi" onclick="modifPause(\''+date+'\')">ajouter une pause</span></div>';
+  return o}
+function supprAdd(d,t){sendCmd("jourdel","Suppression de la ligne du "+d,d+","+t)}
+function pauseTxt(s){var t=0;(s.pauses||[]).forEach(function(p){t+=p[1]-p[0]});return t>0?' 🥪'+fmt(t):''}
+function vueSemaine(all,now,nowSec,today){
+  var k=weekStart(now,st.wk),days=[],rowsW=[],sa=0,na=0,sd=0,nd=0,pres=0;
+  for(var i=0;i<7;i++){
+    var d=new Date(k);d.setDate(d.getDate()+i);var di=iso(d),isT=(di==today),s=dayStats(di,all,nowSec,isT);
+    days.push({d:d,s:s,isT:isT});
+    if(s){pres+=s.pres;sa+=s.start;na++;if(!isT||(PLAN[s.dow]&&nowSec>=PLAN[s.dow][1]*3600)){sd+=s.end;nd++}rowsW=rowsW.concat(s.rows)}
+  }
+  var nav='<span><span class="mini'+(st.wk==0?" on":"")+'" onclick="setWk(0)">Cette semaine</span><span class="mini'+(st.wk==-1?" on":"")+'" onclick="setWk(-1)">Précédente</span></span>';
+  if(!rowsW.length)return'<div class="card"><h2>Semaine'+nav+'</h2><div class="empty">Rien d\'enregistré sur cette semaine.</div></div>';
+  var h=k3([["Présence",fmtHM(pres)],["Arrivée moyenne",na?hhmm(sa/na):"-"],["Départ moyen",nd?hhmm(sd/nd):"-"]]);
+  var WLO=7*3600,WHI=19*3600;   // v1.6 : la barre s'etend si tu as travaille tot le matin ou tard le soir
+  days.forEach(function(x){if(x.s){WLO=Math.min(WLO,Math.floor(x.s.start/3600)*3600);WHI=Math.max(WHI,Math.ceil(x.s.end/3600)*3600)}});
+  h+='<div class="card"><h2>Jour par jour'+nav+'</h2>';
+  days.forEach(function(x){
+    var dow=x.d.getDay(),pl=PLAN[dow],lo=WLO,hi=WHI,sp=hi-lo,s=x.s;
+    if(!pl&&!s&&!jrOf(iso(x.d)).length)return;
+    var bar='<div class="pl">';
+    if(s)mergeRows(s.rows,300).forEach(function(y){bar+='<i class="'+(isAt(y.r)?"at":"")+'" style="left:'+(100*(y.a-lo)/sp)+'%;width:'+Math.max(0.4,100*(y.b-y.a)/sp)+'%"></i>'});
+    if(s)bar+=lunchBlock(s,lo,sp,18);
+    if(pl)bar+='<b style="left:'+(100*(pl[0]*3600-lo)/sp)+'%"></b><b style="left:'+(100*(pl[1]*3600-lo)/sp)+'%"></b>';
+    bar+='</div>';
+    var dl=dayDelta(iso(x.d),all,nowSec,today).dd;   // v1.6 : inclut les heures ajoutees / recup du jour
+    h+='<div class="dr"'+(s?'':' style="color:var(--mut)"')+'><b class="envoi" onclick="ouvrirJour(\''+iso(x.d)+'\')" title="Modifier ce jour">'+JOURS[dow]+'</b>'+bar+'<span>'+(s?hhmm(s.start)+' - '+hhmm(s.end)+(x.isT&&nowSec-s.end<400?" ...":"")+pauseTxt(s):"")+jrTxt(iso(x.d))+'</span><span style="text-align:right" class="'+(SENTS[iso(x.d)]?"gr":(dl<0?"bad":"ok"))+'">'+(s||dl?fmtSigned(dl):"")+'</span></div>';
+  });
+  h+='<div class="sub" style="margin-top:6px">Journée = 8 h à remplir (7 h le vendredi), peu importe les horaires : tout ce qui dépasse = heures sup. Traits = horaires indicatifs. Pause repas retirée = durée réellement prise (bouton sandwich, menu de Chrono ou Ctrl+Alt+R). Avant le 19/10/2026 : ancien calcul 12h-12h45.</div>'+LEGENDE+'</div>';
+  h+=repartition(rowsW,[],"Où est passé le temps");
+  return h;
+}
+
+function setMo(n){var ym=st.mo||todayStr().slice(0,7),d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+n,1);st.mo=iso(d).slice(0,7);render()}
+function setMoVal(v){st.mo=v||"";render()}
+function vueMois(all,now,nowSec,today){
+  var ym=st.mo||today.slice(0,7),y=+ym.slice(0,4),mo=+ym.slice(5,7)-1,m1=new Date(y,mo,1),m2=new Date(y,mo+1,0),i1=iso(m1),i2=iso(m2);
+  var tot={pres:0,pc:0,note:0,sent:0},wh="",nbw=0;
+  var st0=new Date(y,mo,1);st0.setDate(st0.getDate()-35);var wd=weekStart(st0,0),lim=new Date(y,mo+1,0);lim.setDate(lim.getDate()+35);
+  while(wd<=lim){
+    var wkey=iso(wd),wk={pres:0,note:0,sent:0},rows="",nb=0,hasN=0,fd="",ld="";
+    for(var i=0;i<7;i++){
+      var dd=new Date(wd);dd.setDate(dd.getDate()+i);var di=iso(dd);
+      if(effMonth(di)!=ym)continue;
+      var s=dayStats(di,all,nowSec,di==today),x=dayDelta(di,all,nowSec,today),jr=jrOf(di),has=!!(s||jr.length||NOTES[di]!==undefined),dow=dd.getDay();
+      if(!has&&di>today)continue;
+      var lab=JOURS[dow].slice(0,3)+' '+pad(dd.getDate())+'/'+pad(dd.getMonth()+1);nb++;if(has)hasN++;if(!fd)fd=di;ld=di;
+      if(!has){rows+='<tr style="color:var(--mut)"><td>'+lab+'</td><td colspan="4"><span class="envoi" onclick="ouvrirJour(\''+di+'\')">+ ajouter des heures</span></td></tr>';continue}
+      var ne=noteEff(di),on=!!HSPEND[di];
+      if(s){wk.pres+=s.pres;tot.pres+=s.pres}
+      tot.pc+=Math.max(0,x.pc);wk.note+=ne;tot.note+=ne;if(on){wk.sent+=ne;tot.sent+=ne}
+      rows+='<tr><td>'+lab+' <span class="envoi" onclick="ouvrirJour(\''+di+'\')">modifier</span>'+jrTxt(di)+'</td><td class="r">'+(s?fmtHM(s.pres):'-')+'</td><td class="r gr">'+((s||x.pc)?fmtSigned(x.pc):'')+'</td><td>'+noteCell(di)+'</td><td>'+((ne>0||on)?envCell(di):'')+'</td></tr>';
+    }
+    if(!hasN){wd=new Date(wd);wd.setDate(wd.getDate()+7);continue}
+    nbw++;
+    var a=new Date(fd+"T00:00:00"),e=new Date(ld+"T00:00:00");
+    var isOpen=(OPENW[wkey]!==undefined)?OPENW[wkey]:(wkey==iso(weekStart(now,0)));
+    wh+='<details class="wkd"'+(isOpen?' open':'')+' ontoggle="OPENW[\''+wkey+'\']=this.open"><summary><b>S'+isoWeek(wd)+'</b> <span class="sub">'+pad(a.getDate())+'/'+pad(a.getMonth()+1)+' - '+pad(e.getDate())+'/'+pad(e.getMonth()+1)+'</span>'+(wkRaw(wkey)?' <span class="tag">compte en '+ymLab(wkRaw(wkey))+'</span>':'')+'<span class="ws">Présence <b>'+fmtHM(wk.pres)+'</b> &nbsp;·&nbsp; Noté <b>'+fmtHM(wk.note)+'</b> &nbsp;·&nbsp; Reste <b class="'+((wk.note-wk.sent)>0?'ok':'gr')+'">'+fmtHM(wk.note-wk.sent)+'</b></span></summary>';
+    wh+='<div class="line" style="border:0;padding-left:0"><label>Compte pour le mois de '+wkMoSel(wkey)+'</label></div>';
+    wh+='<table><tr><th>Jour</th><th class="r">Présence</th><th class="r">Écart PC</th><th>Noté</th><th>Envoyé</th></tr>'+rows+'</table></details>';
+    wd=new Date(wd);wd.setDate(wd.getDate()+7);
+  }
+  var h='<div class="card"><h2><span><span class="mini big" onclick="setMo(-1)" title="Mois précédent">&#9664;</span><b style="font-size:17px;font-weight:500;margin:0 10px">'+MOIS[mo]+' '+y+'</b><span class="mini big" onclick="setMo(1)" title="Mois suivant">&#9654;</span></span><span><input type="month" class="inp" value="'+ym+'" onchange="setMoVal(this.value)" title="Choisir un autre mois"><span class="mini" onclick="setMoVal(\'\')">Ce mois-ci</span></span></h2>';
+  h+='<div class="tot"><div class="tt"><div class="l">Présence PC</div><div class="v">'+fmtHM(tot.pres)+'</div></div><div class="tt"><div class="l">Heures sup PC</div><div class="v gr">'+fmtHM(tot.pc)+'</div></div><div class="tt"><div class="l">Heures sup notées</div><div class="v">'+fmtHM(tot.note)+'</div></div><div class="tt ok2"><div class="l">Reste à envoyer</div><div class="v ok">'+fmtHM(tot.note-tot.sent)+'</div><div class="sub">envoyé : '+fmtHM(tot.sent)+'</div></div></div></div>';
+  h+=saveBar();
+  if(!nbw)return h+'<div class="card empty">Rien d\'enregistré sur ce mois.</div>';
+  h+='<div class="sub" style="margin:0 2px 8px">Une section par semaine (clique pour ouvrir). Noté = heures sup comptées : modifie-les, coche Envoyé, puis Enregistrer. Samedi et dimanche : « + ajouter des heures ».</div>'+wh;
+  h+=repartition(all.filter(function(r){return r.d>=i1&&r.d<=i2}),[],"Répartition du mois");
+  return h;
+}
+
+function vueAutres(all,D,now,today){
+  var all12=(st.per=="all"),start="0000-00-00";
+  if(!all12){var d2=new Date(now);d2.setMonth(d2.getMonth()-11);d2.setDate(1);start=iso(d2)}
+  var rows=all.filter(function(r){return r.d>=start});
+  var res=all12?D.resume.map(function(r){return{m:r[0],dos:r[1],cli:r[2],soft:r[3],s:r[4],site:""}}):[];
+  var total=0,days={},resTotal=0;
+  rows.forEach(function(r){total+=r.s;days[r.d]=1});res.forEach(function(r){resTotal+=r.s});
+  var nDays=Object.keys(days).length,dosTot={};
+  rows.forEach(function(r){if(r.dos)dosTot[r.dos]=1});res.forEach(function(r){if(r.dos)dosTot[r.dos]=1});
+  if(!rows.length&&!res.length)return'<div class="card empty">Rien d\'enregistré sur cette période.</div>';
+  var h=k3([["Temps total",fmt(total+resTotal)],["Jours travaillés",nDays]].concat(window.CHRONO.recap?[]:[["Dossiers",Object.keys(dosTot).length]]));
+  h+='<div class="card"><h2>Temps par mois</h2>'+chart(rows,res)+'</div>';
+  h+=repartition(rows,res,"Répartition");
+  return h;
+}
+
+function groups(rows,res){
+  var M={};
+  function add(label,s){var o=M[label]||(M[label]={label:label,s:0});o.s+=s}
+  function lab(r){
+    if(st.grp=="dossier")return r.dos?(r.dos+(r.cli?" - "+r.cli:"")):(isAt(r)?"Atelier":"Hors dossier - "+softLab(r));
+    if(st.grp=="client")return r.cli||(isAt(r)?"Atelier":"Sans client");
+    return softLab(r)}
+  rows.forEach(function(r){add(lab(r),r.s)});
+  (res||[]).forEach(function(r){add(lab(r),r.s)});
+  return Object.keys(M).map(function(k){return M[k]}).sort(function(a,b){return b.s-a.s});
+}
+
+function chart(rows,res){
+  var set={};
+  rows.forEach(function(r){var m=r.d.slice(0,7);set[m]=(set[m]||0)+r.s});
+  res.forEach(function(r){set[r.m]=(set[r.m]||0)+r.s});
+  var keys=Object.keys(set).sort(),mx=0;keys.forEach(function(k){if(set[k]>mx)mx=set[k]});
+  if(!mx)return'<div class="sub">Aucune donnée.</div>';
+  var W=960,H=200,L=60,B=26,T=10,n=keys.length,bw=(W-L)/Math.max(n,6);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%">',unit=3600,top=Math.ceil(mx/unit);
+  for(var g=0;g<=4;g++){var y=T+(H-T-B)*(1-g/4);s+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--bd)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+(g?fmt(top*unit*g/4):"0")+'</text>'}
+  keys.forEach(function(k,i){
+    var v=set[k],hh=(H-T-B)*v/(top*unit),x=L+i*bw+bw*0.15;
+    s+='<rect x="'+x+'" y="'+(H-B-hh)+'" width="'+(bw*0.7)+'" height="'+Math.max(hh,0)+'" rx="2" fill="var(--bar)"><title>'+k+" : "+fmt(v)+'</title></rect>';
+    s+='<text x="'+(x+bw*0.35)+'" y="'+(H-8)+'" text-anchor="middle">'+k.slice(2)+'</text>'});
+  return s+'</svg>';
+}
+try{var re=sessionStorage.getItem("chronoRe");sessionStorage.removeItem("chronoRe");if(re){ED.date=re;DAYOPEN=true}}catch(e){}
+render();
+document.addEventListener("keydown",function(e){if(e.key=="Escape"&&DAYOPEN&&(ED.slot||ED.modal))closeModal()});
+setInterval(function(){if(!HSOPEN&&!DAYOPEN&&!hsChanges())location.reload()},300000);
+</script>
+</body>
+</html>
